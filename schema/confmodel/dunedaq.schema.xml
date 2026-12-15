@@ -80,7 +80,7 @@
 
 <oks-schema>
 
-<info name="" type="" num-of-items="49" oks-format="schema" oks-version="862f2957270" created-by="jcfree" created-on="mu2edaq13.fnal.gov" creation-time="20230123T223700" last-modified-by="mroda" last-modified-on="mroda-xpsp" last-modification-time="20260819T122439"/>
+<info name="" type="" num-of-items="55" oks-format="schema" oks-version="862f2957270" created-by="jcfree" created-on="mu2edaq13.fnal.gov" creation-time="20230123T223700" last-modified-by="mroda" last-modified-on="mroda-xpsp" last-modification-time="20260819T122439"/>
 
  <class name="ActionPlan" description="A set of steps for an application to carry out a command">
   <attribute name="execution_policy" description="How the application should dispatch the command to modules matched by each step of the ActionPlan" type="enum" range="modules-in-parallel,modules-in-series" init-value="modules-in-parallel"/>
@@ -449,24 +449,57 @@
  </class>
 
  <class name="RunconfConfig">
-   <attribute name="visible_classes" description="Classes displayed in Runconf tree" type="string" is-multi-value="yes"/>
-   <relationship name="runconf_adjustable" description="Information used by runconf to build continuously adjustable configurations" class-type="RunconfNode" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
-   <relationship name="runconf_buttons" description="Information used by runconf for button configurations" class-type="RunconfNode" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+  <attribute name="visible_classes" description="Classes displayed in Runconf tree" type="string" is-multi-value="yes"/>
+  <relationship name="runconf_adjustable" description="Information used by runconf to build continuously adjustable configurations" class-type="RunconfNode" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+  <relationship name="runconf_buttons" description="Information used by runconf for button configurations" class-type="RunconfNode" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
  </class>
 
  <class name="RunconfNode">
-   <attribute name="name" description="Name of the node" type="string" is-not-null="yes"/>
-   <attribute name="visible_in_gui" description="Whether this node should be visible in the GUI" type="bool" init-value="true" is-not-null="yes"/>
-   <relationship name="children" description="Child nodes of this node" class-type="RunconfNode" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
-   <relationship name="controlled_attributes" description="Attributes controlled by this node" class-type="RunconfAttribute" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
-   <relationship name="controlled_excludable_entities" description="ExcludableEntity controlled by this node" class-type="ExcludableEntity" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+  <attribute name="name" description="Name of the node" type="string" is-not-null="yes"/>
+  <attribute name="visible_in_gui" description="Whether this node should be visible in the GUI" type="bool" init-value="true" is-not-null="yes"/>
+  <attribute name="tooltip" description="Tooltip text, or &apos;description&apos; to use the controlled object&apos;s description attribute" type="string"/>
+  <attribute name="subsystem_dependent" description="Whether the state of child nodes depends on the state of this node" type="bool" init-value="false" is-not-null="yes"/>
+  <relationship name="children" description="Child nodes of this node" class-type="RunconfNode" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+  <relationship name="controlled_attributes" description="Attributes controlled by this node" class-type="RunconfAttribute" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+  <relationship name="controlled_excludable_entities" description="ExcludableEntity controlled by this node" class-type="ExcludableEntity" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+  <relationship name="component_queries" description="Class-based selections of objects controlled by this node" class-type="RunconfQuery" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+  <relationship name="controlled_relationships" description="Relationships toggled by this node" class-type="RunconfRelationship" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
  </class>
 
  <class name="RunconfAttribute">
   <attribute name="name" description="Name of attribute" type="string" is-not-null="yes"/>
   <attribute name="enabled_value" description="Value of attribute when enabled (provide as string...)" type="string" init-value="1"/>
   <attribute name="disabled_value" description="Value of attribute when disabled (provide as string...)" type="string" init-value="0"/>
-  <relationship name="contained_in" description="Objects with this attribute" class-type="ExcludableEntity" low-cc="one" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+  <attribute name="object_class" description="Class of the objects carrying this attribute; restricts contained_in, or selects every object of the class if neither contained_in nor object_ids is set" type="class"/>
+  <attribute name="object_ids" description="IDs of objects of object_class carrying this attribute, for objects that are not ExcludableEntities" type="string" is-multi-value="yes"/>
+  <attribute name="unit_label" description="Unit shown next to the value" type="string"/>
+  <attribute name="is_hex" description="Whether the value is shown and entered in hexadecimal" type="bool" init-value="false" is-not-null="yes"/>
+  <attribute name="tooltip" description="Tooltip text, or &apos;description&apos; to use the object&apos;s description attribute" type="string"/>
+  <relationship name="contained_in" description="Objects with this attribute, or ExcludableEntitySets (e.g. Segments) containing them" class-type="ExcludableEntity" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+  <relationship name="filters" description="Filters on the objects carrying this attribute" class-type="RunconfFilter" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+ </class>
+
+ <class name="RunconfFilter" description="Skip objects whose attribute matches one of the values">
+  <attribute name="attribute" description="Name of the attribute to test" type="string" is-not-null="yes"/>
+  <attribute name="excluded_values" description="Objects whose attribute has one of these values are skipped" type="string" is-multi-value="yes"/>
+ </class>
+
+ <class name="RunconfQuery" description="Select every object of a class, optionally limited to segments and filtered">
+  <attribute name="object_class" description="Class of the objects to select" type="class" is-not-null="yes"/>
+  <attribute name="each_separate" description="Make one child node per matching object" type="bool" init-value="false" is-not-null="yes"/>
+  <attribute name="tooltip" description="Tooltip text, or &apos;description&apos; to use the object&apos;s description attribute" type="string"/>
+  <relationship name="segments" description="Only select objects within these Segments; all Segments if empty" class-type="Segment" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+  <relationship name="filters" description="Filters on the selected objects" class-type="RunconfFilter" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+ </class>
+
+ <class name="RunconfRelationship" description="Toggle a relationship between an included and an excluded set of objects">
+  <attribute name="name" description="Relationship name, e.g. standalone_candidate_maker_confs" type="string" is-not-null="yes"/>
+  <attribute name="owner_class" description="Class of the objects that own the relationship" type="class" is-not-null="yes"/>
+  <attribute name="related_class" description="Class of the objects the relationship points to" type="class" is-not-null="yes"/>
+  <attribute name="included_state" description="IDs of related_class objects the relationship holds when enabled" type="string" is-multi-value="yes"/>
+  <attribute name="excluded_state" description="IDs of related_class objects the relationship holds when disabled" type="string" is-multi-value="yes"/>
+  <attribute name="tooltip" description="Tooltip text" type="string"/>
+  <relationship name="segments" description="Only change owners within these Segments; all Segments if empty" class-type="Segment" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
  </class>
 
 </oks-schema>
