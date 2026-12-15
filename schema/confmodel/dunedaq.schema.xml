@@ -449,24 +449,24 @@
  </class>
 
  <class name="RunconfConfig">
-    <attribute name="visible_classes" description="Classes displayed in Runconf tree" type="string" is-multi-value="yes"/>
-    <relationship name="runconf_adjustable" description="Information used by runconf to build continuously adjustable configurations" class-type="RunconfNode" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
-    <relationship name="runconf_buttons" description="Information used by runconf for button configurations" class-type="RunconfNode" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+   <attribute name="visible_classes" description="Classes displayed in Runconf tree" type="string" is-multi-value="yes"/>
+   <relationship name="runconf_adjustable" description="Information used by runconf to build continuously adjustable configurations" class-type="RunconfNode" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+   <relationship name="runconf_buttons" description="Information used by runconf for button configurations" class-type="RunconfNode" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
  </class>
 
  <class name="RunconfNode">
-    <attribute name="name" description="Name of the node" type="string" is-not-null="yes"/>
-    <attribute name="visible_in_gui" description="Whether this node should be visible in the GUI" type="bool" init-value="true" is-not-null="yes"/>
-    <relationship name="children" description="Child nodes of this node" class-type="RunconfNode" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
-    <relationship name="controlled_attributes" description="Attributes controlled by this node" class-type="RunconfAttribute" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
-    <relationship name="controlled_excludable_entities" description="ExcludableEntity controlled by this node" class-type="ExcludableEntity" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+   <attribute name="name" description="Name of the node" type="string" is-not-null="yes"/>
+   <attribute name="visible_in_gui" description="Whether this node should be visible in the GUI" type="bool" init-value="true" is-not-null="yes"/>
+   <relationship name="children" description="Child nodes of this node" class-type="RunconfNode" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+   <relationship name="controlled_attributes" description="Attributes controlled by this node" class-type="RunconfAttribute" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+   <relationship name="controlled_excludable_entities" description="ExcludableEntity controlled by this node" class-type="ExcludableEntity" low-cc="zero" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
  </class>
 
  <class name="RunconfAttribute">
-    <attribute name="name" description="Name of attribute" type="string" is-not-null="yes"/>
-    <attribute name="enabled_value" description="Value of attribute when enabled (provide as string...)" type="string" init-value="1"/>
-    <attribute name="disabled_value" description="Value of attribute when disabled (provide as string...)" type="string" init-value="0"/>
-    <relationship name="contained_in" description="Objects with this attribute" class-type="ExcludableEntity" low-cc="one" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
+  <attribute name="name" description="Name of attribute" type="string" is-not-null="yes"/>
+  <attribute name="enabled_value" description="Value of attribute when enabled (provide as string...)" type="string" init-value="1"/>
+  <attribute name="disabled_value" description="Value of attribute when disabled (provide as string...)" type="string" init-value="0"/>
+  <relationship name="contained_in" description="Objects with this attribute" class-type="ExcludableEntity" low-cc="one" high-cc="many" is-composite="no" is-exclusive="no" is-dependent="no"/>
  </class>
 
 </oks-schema>
